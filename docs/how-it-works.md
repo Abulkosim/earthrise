@@ -63,7 +63,7 @@ The field starts at 262,144 points (65,536 on touch devices). During a bake the 
 
 ## Landing odds and the best place to land
 
-Landers miss their aim point; IM-2 came down 250 m from its target. `landingOdds()` reads the last evaluation back from the GPU and counts, among the field pixels within 500 m of a point, the share that meets the brief. It is the site sheet's tile "If the landing misses". `bestPoint()` builds a summed-area table of the pass mask and scores every passing pixel by the share of passing pixels in a square of side 2 × 500 m around it, the full square always in the denominator so points at the edge of the view do not win by default; ties go to more sunlight. That is "The best place to land" in the Show me menu.
+Landers miss their aim point; IM-2 came down 250 m from its target. `landingOdds()` reads the last evaluation back from the GPU and counts, among the field pixels within 500 m of a point, the share that meets the brief. It is the site sheet's tile "If the landing misses". `bestPoint()` builds a summed-area table of the pass mask and scores every passing pixel by the share of passing pixels in a square about 1 km across. It counts the full square so points at the edge of the view do not win by default. It adds 0.001 times the pixel’s mean Sun fraction to the score. That is "The best place to land" in the Show me menu.
 
 ## The disk fraction
 

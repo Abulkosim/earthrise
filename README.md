@@ -18,7 +18,7 @@ The map fills the screen. Panels float on it: a header, the mission on the left,
 - Find a site: "Find a site" in the header (Cmd K, or Ctrl K) searches 45 sites and also takes a latitude and longitude. Or click any point on the map.
 - Read the site sheet: the lander's-eye panorama with the real terrain skyline, the Sun and the Earth, tiles for sunlight, longest dark, contact, longest silence, power and permanent shadow, and a verdict on the brief. The tile "If the landing misses" gives the share of ground within 500 m that meets the brief: landers do not come down on the exact point they aim for.
 - Compare dates: the landing calendar in the timeline dock shows, for each landing day in a 100-day window, how much of the ground in view meets the brief. Up to six sites share the timeline, with Sun, contact, battery and landing windows for each.
-- Watch it: the "Show me" menu plays a lunar month of light, a landing date that slips, the view from the connecting ridge, or jumps to the best place to land in view (the point with the most workable ground within 500 m).
+- Watch it: the "Show me" menu plays the changing light from landing, a landing date that slips, the view from the connecting ridge, or jumps to the best place to land in view (ranked by workable ground in a square about 1 km across).
 - Zoom in to 1.5 m per pixel. Near the pole this loads the 5 m terrain.
 - Replay five real landings (tab "Real landings": Chandrayaan-3, SLIM, IM-1, IM-2, Blue Ghost Mission 1): what happened, and what the model says about the light and the Earth there. The SLIM replay sets its west-facing fixed array.
 
@@ -41,7 +41,7 @@ Every check compares against something outside this project, or against our own 
 | GPU horizons, 24 south-pole points | Python reference model | Mean difference 0.008°, at most 0.16°. Sunlit and contact shares within 0.2 points. |
 | 18.6-year average Sun visibility, 262,144 points | NASA Goddard map AVGVISIB_85S_060M_201608 | Correlation 0.942 |
 
-The Barker check: at 5 m height our average illumination is 0.2 to 2.2 points above their 1st percentile (for example 90.2 against 89.3, 87.7 against 87.4, 83.0 against 82.8). Our longest lit period is 142 to 233 days against their 119 to 231, and our longest shadow 3.9 to 6.9 days against their 4.0 to 8.4. The paper gives percentiles over 100 error clones of the terrain; one run on the nominal terrain should sit at or above the 1st percentile of light and at or below the 99th of shadow, and it does. Run it at `app/verify.html?mode=barker`.
+The Barker check: at 5 m height our average illumination is 0.2 to 2.2 points above their 1st percentile (for example 90.2 against 89.3, 87.7 against 87.4, 83.0 against 82.8). Our longest lit period is 142 to 233 days against their 119 to 231, and our longest shadow 3.9 to 6.9 days against their 4.0 to 8.4. The paper gives percentiles over 100 error clones of the terrain; one run on the nominal terrain should sit at or above the 1st percentile of light and at or below the 99th of shadow, and it does. Run it at [verify.html?mode=barker](https://abulkosim.github.io/earthrise/verify.html?mode=barker).
 
 What it found: the older PDS mosaics carry errors along the laser tracks, metre-scale ridges that cast shadows that are not there when the Sun grazes the ground. On the connecting ridge they cut the longest lit period from about 220 days to about 25. That is why Earthrise now runs on Goddard's adjusted maps (Barker et al. 2021 and 2023).
 
@@ -56,14 +56,16 @@ cd pipeline
 python3 -m venv .venv && source .venv/bin/activate   # Python 3.11 or newer
 pip install -e ".[dev]"
 python scripts/fetch_data.py kernels adj validation   # SPICE kernels, adjusted LOLA maps, Goddard maps
-# Goddard's server is slow (about 0.5 MB/s per connection). If the adj step crawls, fetch its
-# two PGDA files over many connections instead; it resumes if interrupted:
-python scripts/fetch_parallel.py https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF ../../earthrise-data/adj/ldem_80s_20mpp_adj.tif
-python scripts/fetch_parallel.py https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_60S_240MPP_ADJ.TIF ../../earthrise-data/adj/ldem_60s_240mpp_adj.tif
+# If a Goddard download stalls, stop it and run the matching command below.
+# Run it again to resume. Then rerun fetch_data.py above for the remaining files.
+# python scripts/fetch_parallel.py https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_80S_20MPP_ADJ.TIF "${EARTHRISE_DATA:-../../earthrise-data}/adj/ldem_80s_20mpp_adj.tif"
+# python scripts/fetch_parallel.py https://pgda.gsfc.nasa.gov/data/LOLA_20mpp/LDEM_60S_240MPP_ADJ.TIF "${EARTHRISE_DATA:-../../earthrise-data}/adj/ldem_60s_240mpp_adj.tif"
 python scripts/convert_adj.py                         # GeoTIFF to raw float grids
 python scripts/build_web_data.py dem ephem validation # grids, tiles, hourly ephemeris table
 python scripts/make_fixtures.py                       # reference answers for app/verify.html (fixtures-v2.json)
-# Barker check: unpack https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site01/Site01_ROIs.tgz into ../../earthrise-data/barker/
+barker="${EARTHRISE_DATA:-../../earthrise-data}/barker"
+mkdir -p "$barker"
+curl -fsSL https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site01/Site01_ROIs.tgz | tar -xz -C "$barker"
 python scripts/make_barker_fixture.py                 # regions and Table 2 for verify.html?mode=barker
 pytest                                                # the Horizons test needs internet
 
@@ -93,7 +95,7 @@ The team chose the challenge, set the goal and the direction, and made the decis
 - The solar array either tracks the Sun or is fixed at an azimuth and tilt you give. The antenna has no pointing limits. Light reflected from the terrain is ignored.
 - DSN visibility uses the IAU Earth rotation model and a 10° elevation mask at three complexes.
 - The map's horizon cache stores each angle in 10 bits: steps of 0.02° near the pole, coarser where the Sun and Earth can stand higher. The site panel uses full precision.
-- Sites north of 60° S have no terrain in the app and use a smooth-sphere horizon. The app says so.
+- For sites north of 60.5° S the app uses a smooth-sphere horizon. The panorama says so.
 - Permanent shadow is found in 12 h steps on the map's own grid, so shadow smaller than one cell can be missed. The distance to it counts only shadow inside the view.
 - Ephemeris coverage runs from 2023 to 2044.
 
