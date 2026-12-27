@@ -53,6 +53,8 @@ def main(groups):
     for g in groups or SOURCES:
         for rel, url, size, what in SOURCES[g]:
             dst = DATA_DIR / rel
+            if dst.exists() and dst.with_name(dst.name + ".parts").exists():
+                raise SystemExit(f"Download of {rel} is incomplete. Resume it with scripts/fetch_parallel.py.")
             if dst.exists() and dst.stat().st_size == size:
                 print(f"ok      {rel}")
                 continue
