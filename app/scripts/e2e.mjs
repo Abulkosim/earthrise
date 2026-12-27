@@ -102,6 +102,10 @@ const psr = await page.evaluate(() => { const e = window.__earthrise.engine; ret
 expect('permanent shadow covers between 5% and 60% of the default view', psr > 0.05 && psr < 0.6, `${(psr * 100).toFixed(1)}%`)
 await shot('04-permanent-shadow')
 
+await page.evaluate(() => window.__earthrise.ui.setBrief((b) => ({ ...b, mission: { ...b.mission, panelFixed: true, panelTilt: 0 } })))
+const flat = await page.waitForFunction(() => /No ground in view/.test(document.querySelector('.map-note')?.textContent ?? ''), { timeout: 10000 }).catch(() => false)
+expect('a fixed flat array leaves no working ground near the pole', !!flat, await page.$eval('.map-note', (e) => e.textContent))
+
 // 4. A site panel with the panorama
 await open('#c=-6000,-9000,42&layer=now&site=connecting-ridge&cmp=connecting-ridge;a3-malapert-massif;a3-mons-mouton-plateau')
 const sheet = await page.$eval('.sheet', (e) => e.innerText).catch(() => '')

@@ -29,10 +29,14 @@ export interface Manifest {
   ephem: { file: string; epoch_utc: string; step_s: number; rows: number; dsn: { stations: string[]; mask_deg: number } }
 }
 
-async function fetchBytes(url: string): Promise<ArrayBuffer> {
+async function fetchData(url: string): Promise<Response> {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`${url}: ${r.status}`)
-  const buf = await r.arrayBuffer()
+  return r
+}
+
+async function fetchBytes(url: string): Promise<ArrayBuffer> {
+  const buf = await (await fetchData(url)).arrayBuffer()
   const b = new Uint8Array(buf, 0, 2)
   // Some hosts unzip .gz on the way; only gunzip when the bytes still are gzip.
   if (b[0] !== 0x1f || b[1] !== 0x8b) return buf
@@ -83,13 +87,16 @@ export class DataStore {
   constructor(base: string = import.meta.env.VITE_DATA_BASE ?? `${import.meta.env.BASE_URL}data/`) { this.base = base }
 
   async init() {
-    this.manifest = await (await fetch(this.base + 'manifest.json')).json()
+    this.manifest = await (await fetchData(this.base + 'manifest.json')).json()
     const d = this.manifest.dem
+    const url = this.base + this.manifest.ephem.file
     const [far, mid, eph] = await Promise.all([
       loadGrid(this.base + d.far.file, d.far.n, d.far),
       loadGrid(this.base + d.mid.file, d.mid.n, d.mid),
-      fetch(this.base + this.manifest.ephem.file).then((r) => r.arrayBuffer()),
+      fetchData(url).then((r) => r.arrayBuffer()),
     ])
+    const bytes = this.manifest.ephem.rows * 8 * Float32Array.BYTES_PER_ELEMENT
+    if (eph.byteLength !== bytes) throw new Error(`${url}: expected ${bytes} bytes, got ${eph.byteLength}`)
     this.far = far
     this.mid = mid
     this.ephem = new Float32Array(eph)

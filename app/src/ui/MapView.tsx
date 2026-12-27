@@ -246,7 +246,7 @@ export function MapView(p: Props) {
   useEffect(() => { requestFrame(); if (eng.current?.metricRect) { status('idle', 1); void sweep() } }, [p.brief.needs, p.span.t0, requestFrame, status, sweep])
   const m = p.brief.mission
   useEffect(() => { scheduleSettle() }, [m.mast, scheduleSettle])
-  useEffect(() => { void evaluate() }, [p.brief.landing, p.brief.stayDays, m.litMin, m.earthMargin, m.needDsn, m.arrayW, m.loadLitW, m.loadDarkW, m.batteryWh, m.startWh, evaluate])
+  useEffect(() => { void evaluate() }, [p.brief.landing, p.brief.stayDays, m.litMin, m.earthMargin, m.needDsn, m.arrayW, m.panelFixed, m.panelAz, m.panelTilt, m.loadLitW, m.loadDarkW, m.batteryWh, m.startWh, evaluate])
 
   // ---- pointer ----------------------------------------------------------
   const drag = useRef<{ x: number; y: number; cx: number; cy: number; moved: boolean } | null>(null)

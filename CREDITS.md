@@ -17,7 +17,7 @@ Terms: NASA GSFC public data.
 
 **LOLA gridded polar elevation maps, PDS mosaics** (PDS data set LRO-L-LOLA-4-GDR-V1.0): LDEM_80S_20M, LDEM_80S_40M, LDEM_80S_80M and LDEM_60S_240M. Used only for comparison: they carry errors along the laser tracks that the adjusted maps remove.
 From PDS Geosciences Node: https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/
-Terms: NASA Planetary Data System data, free to use. Instrument paper: Smith, D. E. et al. (2010), The Lunar Orbiter Laser Altimeter investigation on the Lunar Reconnaissance Orbiter mission, Space Science Reviews 150, 209-241, https://doi.org/10.1007/s11214-009-9512-y.
+Terms: NASA Planetary Data System data, free to use. Instrument paper: Smith, D. E. et al. (2010), The Lunar Orbiter Laser Altimeter investigation on the Lunar Reconnaissance Orbiter mission, Space Science Reviews 150, 209-241, DOI 10.1007/s11214-009-9512-y ([NASA copy](https://science.nasa.gov/wp-content/uploads/2024/01/lola-smith-lola-ssr09.pdf)).
 
 **SPICE kernels from NASA's Navigation and Ancillary Information Facility (NAIF), JPL.** Sun and Earth positions, lunar orientation and time. Files: naif0012.tls (leap seconds), pck00011.tpc (planetary constants), de440s.bsp (JPL DE440 planetary and lunar ephemeris), moon_pa_de440_200625.bpc (lunar orientation), moon_de440_250416.tf (lunar frames, including MOON_ME).
 From https://naif.jpl.nasa.gov/pub/naif/generic_kernels/
@@ -107,7 +107,7 @@ Anthropic's "frontend-design" skill, https://github.com/anthropics/skills (skill
 
 ## Demo video
 
-The 30-second demo is made by the project in `video/`: screen captures of the running app, put together in code.
+The 28-second demo is made by the project in `video/`: screen captures of the running app, put together in code.
 
 | What | Used for | Where | Licence |
 |---|---|---|---|
